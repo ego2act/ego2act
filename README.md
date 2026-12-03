@@ -31,6 +31,15 @@ start image + goal ──► ego2act generate ──► video ──► ego2act 
 
 Results, example rollouts and failure analysis are on the [project page](https://ego2act.github.io).
 
+## News
+
+- **Nov 2026**: **PAN 2** (IFM) added. It ranks first under Ego2ActJudge with Final 86.4, ahead of Seedance 2.0 (83.3).
+  Its videos and the scores of all six evaluators are in [`ego2act-vidgen`](https://huggingface.co/datasets/ego2act/ego2act-vidgen).
+- **Dec 2026**: **LTX-2.3** (Lightricks) added, with Ego2ActJudge Final 12.3. Its videos and the scores of all six
+  evaluators are in [`ego2act-vidgen`](https://huggingface.co/datasets/ego2act/ego2act-vidgen).
+- **Oct 2026**: Ego2Act released: [paper](https://arxiv.org/abs/2610.01092),
+  [benchmark](https://huggingface.co/datasets/ego2act/ego2act-bench) and this code.
+
 ## Quick start
 
 ```bash
@@ -72,7 +81,7 @@ The data lives in two dataset repos on the Hugging Face Hub.
 ```bash
 ego2act data pull --subset cases                        # start images, prompts, metadata (small)
 ego2act data pull --subset human                        # human correct and wrong recordings
-ego2act data pull --subset generated --model wan_2_7    # one generator's videos
+ego2act data pull --subset generated --model wan_2_7    # one generator's videos (also pan_2, ltx_2_3_22b)
 ego2act data pull --subset traces                       # judge traces for analysis/reproduce.py (about 40 MB)
 ```
 
@@ -148,6 +157,15 @@ tests/           pytest -q
 
 The two local models run on a server reached through `EGO2ACT_API_URL` and were run on NVIDIA A100 hardware.
 Cosmos 3 Nano is the Nano variant of Cosmos 3, so its results describe that variant only.
+
+**Added after release.** Two open-weight models were evaluated after the paper's human study, so they have no
+human ratings. Their videos were generated outside this package, under the same prompt template, seeds and 15 s
+budget, and every evaluator scored them with the same pinned code and settings.
+
+| Model | Access | Version | Notes |
+|---|---|---|---|
+| PAN 2 | provider's hosted benchmark API | `IFM/PAN2` | 16:9 canvas (other frames letterboxed, bars cropped off), 15 s, prompt rewriter always on |
+| LTX-2.3 | local, SGLang | `Lightricks/LTX-2.3` | 16:9 (832×480), 15 s |
 
 The judge uses `google/gemini-3.7-flash` through OpenRouter. Its settings are in `ego2act/judge/main.py`
 (`PAPER_PROVIDER`) and its prompts in `ego2act/judge/prompts.py`. Baselines are described in
